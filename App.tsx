@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { Analytics, track } from '@vercel/analytics/react';
 import { C_MAJOR_SCALE, SEQUENCE_LENGTH } from './constants';
 import NoteDisplay from './components/NoteDisplay';
 import { MusicIcon } from './components/icons/MusicIcon';
@@ -53,6 +54,7 @@ const App: React.FC = () => {
   const [currentlyPlayingIndex, setCurrentlyPlayingIndex] = useState<number | null>(null);
 
   const generateNotes = useCallback(() => {
+    track('generate_notes');
     setIsGenerating(true);
     setNotes([]);
 
@@ -70,6 +72,7 @@ const App: React.FC = () => {
   const handlePlaySequence = useCallback(async () => {
     if (notes.length === 0 || isPlaying) return;
 
+    track('play_sequence', { notes_count: notes.length });
     setIsPlaying(true);
     const noteDuration = 350; // ms
     const delayBetweenNotes = 50; // ms
@@ -88,15 +91,17 @@ const App: React.FC = () => {
   }, [notes, isPlaying]);
 
   return (
-    <div className="flex flex-col items-center justify-between min-h-screen bg-slate-900 text-white font-sans p-4">
-      <header className="w-full max-w-4xl text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mt-8 mb-2">
-          Генератор Но sequência
-        </h1>
-        <p className="text-slate-400 text-lg">
-          Создайте и прослушайте случайную мелодию в до-мажоре.
-        </p>
-      </header>
+    <>
+      <Analytics />
+      <div className="flex flex-col items-center justify-between min-h-screen bg-slate-900 text-white font-sans p-4">
+        <header className="w-full max-w-4xl text-center">
+          <h1 className="text-4xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mt-8 mb-2">
+            Генератор Но sequência
+          </h1>
+          <p className="text-slate-400 text-lg">
+            Создайте и прослушайте случайную мелодию в до-мажоре.
+          </p>
+        </header>
 
       <main className="flex flex-col items-center justify-center flex-grow w-full">
         <div className="relative w-full max-w-4xl p-8 bg-slate-800/50 rounded-2xl shadow-2xl border border-slate-700 min-h-[160px] flex items-center justify-center">
@@ -149,6 +154,7 @@ const App: React.FC = () => {
         </a>
       </footer>
     </div>
+    </>
   );
 };
 
